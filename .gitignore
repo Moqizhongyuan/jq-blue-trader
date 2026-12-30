@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+state/
+inbox/
+.env
+.DS_Store
+
+# Local runtime switches, credentials and generated files
+/STOP
+.env.*
+!.env.example
+.venv/
+*.sqlite3*
+*.log
+*.pem
+*.key

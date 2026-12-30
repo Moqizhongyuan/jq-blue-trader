@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 715" role="img" aria-labelledby="title desc">
+<title id="title">聚宽信号怎样到达同花顺模拟练习区</title>
+<desc id="desc">未来的爬虫和当前样例生成相同 JSON。校验后通过 ADB 操作模拟表单，回读通过即可结束。单独使用 send 时先写数据库再点击一次，最后由人核对。</desc>
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#54788b"/></marker>
+  <style>
+  text{font-family:"PingFang SC","Microsoft YaHei",sans-serif;fill:#153447;font-size:17px}
+  .headline{font-weight:700;font-size:29px}.title{font-weight:600;font-size:20px}
+  .small{font-size:15px;fill:#415f73}.label{font-size:15px;fill:#116455;font-weight:600}
+  .box{fill:white;stroke:#b5cbd7;stroke-width:1.5}
+  .line{fill:none;stroke:#54788b;stroke-width:2;marker-end:url(#arrow)}
+  .pending{fill:#fff9eb;stroke:#deaa54;stroke-width:1.5}
+  .done{fill:#dcf5ed;stroke:#41a98b;stroke-width:1.5}
+  </style>
+</defs>
+<rect width="1040" height="715" rx="21" fill="#f3f7fa"/>
+<text class="headline" x="40" y="53">一条信号怎样到达模拟委托页</text>
+<text class="small" x="40" y="84">Mac · Python 3  /  BlueStacks Air · 同花顺 11.69.03  /  仅模拟练习区</text>
+<g text-anchor="middle">
+  <rect class="box" x="40" y="119" width="256" height="76" rx="12" stroke-dasharray="6 5"/>
+  <text x="168" y="150" class="title">聚宽页面爬虫</text><text x="168" y="175" class="small">待设计 · 只负责生成数据</text>
+  <rect class="box" x="40" y="212" width="256" height="76" rx="12"/>
+  <text x="168" y="243" class="title">本地样例</text><text x="168" y="268" class="small">example buy / sell</text>
+  <path class="line" d="M296 157 H332 V184 H372" stroke-dasharray="6 5"/>
+  <path class="line" d="M296 250 H332 V225 H372"/>
+  <rect class="box" x="374" y="144" width="270" height="120" rx="12"/>
+  <text x="509" y="179" class="title">一笔委托一个 JSON</text>
+  <text x="509" y="209" class="small">编号、日期、代码、名称</text>
+  <text x="509" y="234" class="small">买卖方向、限价、股数</text>
+  <path d="M644 204 H713" class="line"/>
+  <rect x="715" y="144" width="285" height="120" class="box" rx="12"/>
+  <text x="857" y="179" class="title">信号校验 · check</text>
+  <text x="857" y="209" class="small">日期、格式、手数、金额</text>
+  <text x="857" y="234" class="small">check 在这里结束</text>
+  <path d="M857 264 V333" class="line"/>
+  <text x="911" y="305" class="small">fill / send</text>
+  <rect x="715" y="335" width="285" height="122" rx="12" class="box"/>
+  <text x="857" y="369" class="title">识别同花顺模拟页</text>
+  <text x="857" y="400" class="small">通过 ADB 读取控件树</text>
+  <text x="857" y="425" class="small">锁定账号尾号、方向、按钮</text>
+  <path d="M715 396 H646" class="line"/>
+  <rect class="box" x="374" y="335" width="270" height="122" rx="12"/>
+  <text x="509" y="369" class="title">填单并回读</text>
+  <text x="509" y="400" class="small">核对股票、价格、股数</text>
+  <text x="509" y="425" class="small">检查涨跌停价与可用数量</text>
+  <path d="M374 396 H298" class="line"/>
+  <rect class="done" x="40" y="335" width="256" height="122" rx="12"/>
+  <text x="168" y="378" class="title">fill 到此结束</text>
+  <text x="168" y="411" class="label">保留草稿，不点击提交</text>
+  <path d="M509 457 V520" class="line"/>
+  <text x="619" y="493" class="small">仅 send + 确认编号</text>
+  <rect class="pending" x="374" y="522" width="270" height="110" rx="12"/>
+  <text x="509" y="556" class="title">先记账，再点击一次</text>
+  <text x="509" y="586" class="small">SQLite 持久化 UNKNOWN</text>
+  <text x="509" y="610" class="small">拦截重复和未核对的委托</text>
+  <path d="M644 577 H713" class="line"/>
+  <rect class="pending" x="715" y="522" width="285" height="110" rx="12"/>
+  <text x="857" y="556" class="title">人工核对 · resolve</text>
+  <text x="857" y="586" class="small">检查二次确认和委托列表</text>
+  <text x="857" y="610" class="small">有记录 / 确认无记录</text>
+</g>
+<path d="M40 663H1000" stroke="#c7d9e2"/>
+<text x="40" y="692" class="small">任何一步无法核实就停止。点击不代表受理，受理也不代表成交。图中虚线表示尚未接入的聚宽爬虫。</text>
+</svg>
