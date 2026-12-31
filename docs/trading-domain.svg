@@ -1,0 +1,74 @@
+<svg width="1200" height="810" viewBox="0 0 1200 810" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+<title>模拟交易域的分层与依赖</title>
+<desc>命令行与 Python 策略通过 TradingService 调用交易领域模型。服务依赖交易端口和委托记录接口，分别由同花顺模拟页面适配器和 SQLite 实现。买卖只填写草稿，模拟提交需要单独确认。</desc>
+<rect width="1200" height="810" fill="#F7FAFC"/>
+<rect width="1200" height="95" fill="#102C42"/>
+<path d="M36 42 L64 27 L92 42 L64 57 Z" stroke="#60E4C7" stroke-width="3" fill="none"/>
+<path d="M36 52 L64 67 L92 52" stroke="#60E4C7" stroke-width="3" fill="none"/>
+<text x="116" y="59" font-size="32" font-weight="bold" fill="#FFFFFF">模拟交易域的分层与依赖</text>
+<line x1="802" x2="852" y1="49" y2="49" stroke="#8BEACF" stroke-width="3"/>
+<polygon points="852,42 864,49 852,56" fill="#8BEACF"/>
+<text x="880" y="56" font-size="20" fill="#E0F2FC">调用</text>
+<line x1="977" x2="1027" y1="49" y2="49" stroke="#A1C8F7" stroke-dasharray="7 6" stroke-width="3"/>
+<polygon points="1027,42 1039,49 1027,56" fill="#A1C8F7"/>
+<text x="1055" y="56" font-size="20" fill="#E0F2FC">实现接口</text>
+<rect x="36" y="121" width="1128" height="73" rx="36" fill="#E1ECF6"/>
+<path d="M71 147 L82 157 L71 167 M90 167 H105" fill="none" stroke="#264F74" stroke-linecap="round" stroke-width="4"/>
+<text x="123" y="166" fill="#1B405F" font-size="23" font-weight="bold">调用入口</text>
+<text x="293" y="166" fill="#183F5E" font-size="23">命令行 CLI</text>
+<circle cx="466" cy="158" r="3" fill="#61849C"/>
+<text x="498" y="166" fill="#183F5E" font-size="23">Python 策略</text>
+<rect x="892" y="137" width="248" height="41" rx="20" fill="#FFFFFF"/>
+<text x="923" y="165" font-size="20" fill="#567184">聚宽爬虫待接入</text>
+<line x1="352" y1="194" x2="352" y2="231" stroke="#117E74" stroke-width="3"/>
+<polygon points="344,230 360,230 352,244" fill="#117E74"/>
+<rect x="36" y="245" width="637" height="240" rx="21" fill="#DDF4ED" stroke="#9AD5C6" stroke-width="2"/>
+<text x="66" y="289" font-size="27" font-weight="bold" fill="#0C625B">应用层  /  TradingService</text>
+<line x1="68" y1="309" x2="640" y2="309" stroke="#9AD5C6" stroke-width="1.5"/>
+<text x="68" y="348" font-weight="bold" font-size="22" fill="#0B675B">balance</text>
+<text x="234" y="348" font-size="21" fill="#133F40">读取模拟账户余额</text>
+<text x="68" y="390" font-weight="bold" font-size="22" fill="#0B675B">buy / sell</text>
+<text x="234" y="390" font-size="21" fill="#133F40">填写买卖草稿并回读，随后停止</text>
+<rect x="57" y="412" width="595" height="52" rx="12" fill="#FFF4DC"/>
+<text x="70" y="446" font-weight="bold" font-size="22" fill="#92520C">send</text>
+<text x="234" y="446" font-size="21" fill="#77400A">单独确认后才可提交模拟委托</text>
+<line x1="674" y1="362" x2="736" y2="362" stroke="#117E74" stroke-width="3"/>
+<polygon points="736,354 750,362 736,370" fill="#117E74"/>
+<rect x="751" y="245" width="413" height="240" rx="21" fill="#1B425E"/>
+<text x="779" y="289" font-size="27" font-weight="bold" fill="#FFFFFF">领域层  /  交易规则</text>
+<line x1="779" y1="309" x2="1137" y2="309" stroke="#51718A" stroke-width="1.5"/>
+<text x="779" y="348" font-size="22" fill="#8FEBD8" font-weight="bold">Order</text>
+<text x="905" y="348" font-size="21" fill="#FFFFFF">方向、限价与股数</text>
+<text x="779" y="390" font-size="22" fill="#8FEBD8" font-weight="bold">Balance</text>
+<text x="905" y="390" font-size="21" fill="#FFFFFF">账户资金快照</text>
+<text x="779" y="446" font-size="20" fill="#DEEBF7">校验金额、价格范围与可用股数</text>
+<line x1="221" y1="486" x2="221" y2="530" stroke="#117E74" stroke-width="3"/>
+<polygon points="213,530 229,530 221,544" fill="#117E74"/>
+<line x1="567" y1="486" x2="567" y2="530" stroke="#117E74" stroke-width="3"/>
+<polygon points="559,530 575,530 567,544" fill="#117E74"/>
+<rect x="36" y="545" width="369" height="56" rx="28" fill="#FFFFFF" stroke="#7FA8CA" stroke-width="2"/>
+<text x="112" y="581" fill="#264F74" font-weight="bold" font-size="18">TradingPort · 交易接口</text>
+<rect x="429" y="545" width="307" height="56" rx="28" fill="#FFFFFF" stroke="#7FA8CA" stroke-width="2"/>
+<text x="459" y="581" fill="#264F74" font-weight="bold" font-size="18">OrderJournal · 委托记录</text>
+<line x1="221" y1="659" x2="221" y2="616" stroke="#4A79B4" stroke-width="3" stroke-dasharray="7 6"/>
+<polygon points="213,616 229,616 221,602" fill="#4A79B4"/>
+<line x1="567" y1="659" x2="567" y2="616" stroke="#4A79B4" stroke-width="3" stroke-dasharray="7 6"/>
+<polygon points="559,616 575,616 567,602" fill="#4A79B4"/>
+<rect x="36" y="660" width="700" height="120" rx="20" fill="#E1ECF6"/>
+<line x1="405" y1="679" x2="405" y2="761" stroke="#A1BDD3" stroke-width="1.5"/>
+<rect x="63" y="690" width="35" height="56" rx="6" fill="none" stroke="#264F74" stroke-width="3"/>
+<line x1="76" y1="737" x2="85" y2="737" stroke="#264F74" stroke-width="3" stroke-linecap="round"/>
+<text x="121" y="712" fill="#183F5E" font-size="22" font-weight="bold">BlueStacks + ADB</text>
+<text x="121" y="745" fill="#335D7B" font-size="20">同花顺模拟练习区</text>
+<path d="M434 698 V737 C434 750 479 750 479 737 V698 M434 718 C434 731 479 731 479 718" stroke="#264F74" stroke-width="3" fill="none"/>
+<ellipse cx="456.5" cy="698" rx="22.5" ry="9" fill="none" stroke="#264F74" stroke-width="3"/>
+<text x="502" y="712" fill="#183F5E" font-size="22" font-weight="bold">SQLite</text>
+<text x="502" y="745" fill="#335D7B" font-size="20">防重与核对记录</text>
+<path d="M780 551 H1141" stroke="#CEA35B" stroke-width="2"/>
+<circle cx="790" cy="596" r="13" fill="#9C5C15"/>
+<text x="787" y="603" font-size="20" fill="#FFFFFF" font-weight="bold">!</text>
+<text x="824" y="604" font-size="24" fill="#74410D" font-weight="bold">提交后如何判断结果</text>
+<text x="778" y="653" font-size="21" fill="#5E482B">点击前记录 UNKNOWN。</text>
+<text x="778" y="691" font-size="21" fill="#5E482B">结果不明时，禁止自动重试。</text>
+<text x="778" y="729" font-size="21" fill="#5E482B">人工核对模拟委托后再继续。</text>
+</svg>

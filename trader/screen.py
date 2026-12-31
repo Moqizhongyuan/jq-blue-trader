@@ -1,8 +1,9 @@
 """同花顺 11.69.03 的控件约定。页面改版时优先检查这个文件。"""
 import re
 from decimal import Decimal
+from datetime import datetime, timezone, timedelta
 
-from .signal import require
+from .domain import Balance, require
 
 
 def one(nodes, label):
@@ -58,6 +59,10 @@ class Screen:
             self.account = self.account_tail("account_info_view")
             self.side = value(one((n for n in matches(self.frame, "btn")
                                    if n.get("selected") == "true"), "选中方向"))
+            if self.side == "持仓":
+                require(not search and self.text("currency_text") == "人民币账户 A股",
+                        "请切换到模拟人民币 A 股账户")
+                return
             require(self.side in ("买入", "卖出"), "请回到模拟买入或卖出表单")
             self.button = by_id(self.frame, "btn_transaction")
             labels = ["".join(value(n).split()) for n in self.button.iter("node") if value(n)]
@@ -79,7 +84,7 @@ class Screen:
 
     def navigation(self, action):
         if self.home:
-            return by_id(self.frame, {"买入": "menu_buy", "卖出": "menu_sale"}[action])
+            return by_id(self.frame, {"买入": "menu_buy", "卖出": "menu_sale", "持仓": "menu_holdings"}[action])
         return one((n for n in matches(self.frame, "btn") if value(n) == action), action)
 
     def field(self, key):
@@ -89,18 +94,43 @@ class Screen:
         require(value(self.field("auto_stockcode")) == order.code and
                 self.text("stockname") == order.name, "代码或名称不符，请检查选股结果")
         low, high = price(self.text("dietingprice")), price(self.text("zhangtingprice"))
-        require(0 < low <= order.price <= high, f"限价超出页面范围 {low} 至 {high}")
+        order.check_price_range(low, high)
 
     def check_available(self, order):
-        pattern = ("可买" if order.side == "BUY" else "可卖") + r"([0-9]+)股"
-        match = re.fullmatch(pattern, self.text("couldbuy").replace(",", ""))
+        pattern = ("可买" if order.side == "BUY" else "可卖") + r"([0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)股"
+        match = re.fullmatch(pattern, self.text("couldbuy"))
         require(match, "没有识别到可买或可卖数量")
-        require(int(match.group(1)) >= order.shares, f"可用数量不足，页面显示{match.group(0)}")
+        available = int(match.group(1).replace(",", ""))
+        order.check_quantity(available)
+        return available
 
     def verify(self, order):
         order.validate()
         require(not self.home and self.side == order.action, "方向错误")
         self.check_stock(order)
-        self.check_available(order)
+        available = self.check_available(order)
         require(price(value(self.field("stockprice"))) == order.price, "限价回读不符")
         require(value(self.field("stockvolume")) == str(order.shares), "数量回读不符")
+        return available
+
+    def balance(self):
+        require(not self.home and self.side == "持仓", "仅从模拟持仓页读取资金")
+
+        def amount(key, title, signed=False):
+            cell = by_id(self.frame, key + "_cell_item")
+            require(value(by_id(cell, "capital_cell_title")) == title, f"{title}标签异常")
+            raw = value(by_id(cell, "capital_cell_value"))
+            pattern = r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)\.[0-9]{2}"
+            require(re.fullmatch((r"[+-]?" if signed else "") + pattern, raw),
+                    f"{title}金额隐藏、缺失或格式错误，请检查模拟持仓页")
+            return Decimal(raw.replace(",", ""))
+
+        return Balance(
+            account_tail=self.account,
+            total_assets=amount("zzc", "总资产"),
+            market_value=amount("zsz", "总市值"),
+            available_cash=amount("keyong", "可用"),
+            withdrawable_cash=amount("kequ", "可取"),
+            floating_pnl=amount("fdyk", "浮动盈亏", signed=True),
+            observed_at=datetime.now(timezone(timedelta(hours=8))),
+        )

@@ -51,6 +51,23 @@ def form(action="买入", code="600000", name="浦发银行", limit="11.00", sha
     return parse_xml(ET.tostring(root, encoding="unicode"))
 
 
+def holdings(cash="2,000.00", account="**1234", currency="人民币账户 A股"):
+    root = ET.Element("hierarchy")
+    frame = node(root, "frame_layout")
+    node(frame, "page_title_view", "模拟炒股")
+    node(frame, "account_info_view", account)
+    node(frame, "currency_text", currency)
+    for side in ("买入", "卖出", "持仓"):
+        node(frame, "btn", side, selected=str(side == "持仓").lower())
+    for key, title, amount in [("zzc", "总资产", "10,000.00"), ("zsz", "总市值", "6,000.00"),
+                               ("keyong", "可用", cash), ("kequ", "可取", "500.00"),
+                               ("fdyk", "浮动盈亏", "-30.01")]:
+        cell = node(frame, key + "_cell_item")
+        node(cell, "capital_cell_title", title)
+        node(cell, "capital_cell_value", amount)
+    return parse_xml(ET.tostring(root, encoding="unicode"))
+
+
 class FakeDevice:
     def __init__(self, *frames):
         self.frames = iter(frames)
@@ -142,14 +159,14 @@ class Validation(TestCase):
 class JournalTests(TestCase):
     def test_send_once(self):
         with TemporaryDirectory() as td, journal(Path(td)) as db, redirect_stdout(io.StringIO()):
-            fake = FakeDevice(form(), form())
+            fake = FakeDevice(holdings(), holdings(), form(), form(), form())
             executor = Executor(fake)
             with self.assertRaises(Stop):
                 send_simulated(executor, order(), db, "wrong")
             send_simulated(executor, order(), db, order().id)
             with self.assertRaises(Stop):
                 send_simulated(executor, order(), db, order().id)
-            self.assertEqual(fake.actions, ["btn_transaction"])
+            self.assertEqual(fake.actions, ["btn", "btn_transaction"])
             resolve(db, order().id, "RECORDED")
             with self.assertRaises(Stop):
                 available(db, replace(order(), id="different"))
@@ -158,17 +175,17 @@ class JournalTests(TestCase):
 
     def test_last_second_change(self):
         with TemporaryDirectory() as td, journal(Path(td)) as db:
-            fake = FakeDevice(form(), form(limit="11.23"))
+            fake = FakeDevice(holdings(), holdings(), form(), form(limit="11.23"))
             with self.assertRaises(Stop):
                 send_simulated(Executor(fake), order(), db, order().id)
-            self.assertFalse(fake.actions)
+            self.assertEqual(fake.actions, ["btn"])
             available(db, order())
 
     def test_crash_during_click(self):
         with TemporaryDirectory() as td, redirect_stdout(io.StringIO()):
             with journal(Path(td)) as db:
-                fake = FakeDevice(form(), form())
-                with patch.object(fake, "tap", side_effect=TimeoutError), self.assertRaises(TimeoutError):
+                fake = FakeDevice(holdings(), holdings(), form(), form(), form())
+                with patch.object(fake, "tap", side_effect=[None, TimeoutError()]), self.assertRaises(TimeoutError):
                     send_simulated(Executor(fake), order(), db, order().id)
             with journal(Path(td)) as db:
                 other = replace(order(), id="next", shares=200)

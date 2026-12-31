@@ -5,7 +5,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from .signal import require
+from .domain import require
 
 ADB = "/Applications/BlueStacks.app/Contents/MacOS/hd-adb"
 SERIAL = "127.0.0.1:5555"

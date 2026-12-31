@@ -2,7 +2,7 @@
 import fcntl
 import sqlite3
 from contextlib import contextmanager, closing
-from .signal import Stop, require
+from .domain import Stop, require
 
 
 @contextmanager
@@ -51,3 +51,14 @@ def resolve(db, signal_id, status):
         changed = db.execute("""UPDATE orders SET status=?,resolved_utc=CURRENT_TIMESTAMP
             WHERE id=? AND status='UNKNOWN'""", (status, signal_id))
         require(changed.rowcount == 1, "没有对应的待核对委托")
+
+
+class SQLiteJournal:
+    def __init__(self, db):
+        self.db = db
+
+    def check(self, order):
+        available(self.db, order)
+
+    def reserve(self, order, account):
+        reserve(self.db, order, account)

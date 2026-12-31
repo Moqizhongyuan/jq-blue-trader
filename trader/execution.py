@@ -1,7 +1,8 @@
 """每一步操作后重新读取控件。填单流程不触碰提交按钮。"""
-from .journal import available, reserve
+from .application import TradingService
+from .journal import SQLiteJournal
 from .screen import Screen, value, price
-from .signal import require
+from .domain import Draft, require
 
 
 class Executor:
@@ -45,10 +46,35 @@ class Executor:
         screen.check_stock(self.order)
         return screen
 
-    def fill(self, order):
+    def balance(self):
+        screen = Screen(self.device.read())
+        if screen.home or screen.side != "持仓":
+            if not screen.home:
+                require(value(screen.field("stockvolume")) in ("", "数量"),
+                        "有未完成的草稿，请先核对并清空股数，再查询余额或填单")
+            self.device.tap(screen.navigation("持仓"))
+            screen = Screen(self.device.read()).checked(screen.account, "持仓")
+        return screen.balance()
+
+    def prepare(self, order, account):
+        screen = self.fill(order, account)
+        return Draft(order, screen.account, screen.verify(order))
+
+    def review(self, order, account):
+        screen = Screen(self.device.read()).checked(account, order.action)
+        return Draft(order, screen.account, screen.verify(order))
+
+    def click_once(self, order, account):
+        screen = Screen(self.device.read()).checked(account, order.action)
+        screen.verify(order)
+        self.device.tap(screen.button)
+
+    def fill(self, order, account=None):
         order.validate()
         self.order = order
         screen = Screen(self.device.read())
+        if account is not None:
+            screen.checked(account, "持仓")
         self.account = screen.account
         if screen.home or screen.side != order.action:
             self.device.tap(screen.navigation(order.action))
@@ -68,13 +94,5 @@ class Executor:
 
 
 def send_simulated(executor, order, db, confirmation):
-    """仅触发一次明确标注为模拟炒股的按钮。绝不猜测二次确认或成交状态。"""
-    order.validate()
-    require(confirmation == order.id, "请提供与信号编号一致的 --confirm-sim")
-    available(db, order)
-    executor.fill(order)
-    screen = executor.read()
-    screen.verify(order)
-    reserve(db, order, screen.account)
-    print("已进入 UNKNOWN。无论程序如何退出，请核对模拟委托记录，勿重复提交。", flush=True)
-    executor.device.tap(screen.button)
+    """兼容旧入口，和命令行共用同一个应用服务。"""
+    TradingService(executor, SQLiteJournal(db)).send(order, confirmation)
