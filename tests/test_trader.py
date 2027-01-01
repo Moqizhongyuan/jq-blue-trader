@@ -76,7 +76,10 @@ class FakeDevice:
     def read(self):
         return next(self.frames)
 
-    def tap(self, n):
+    def windows(self):
+        return ("base",)
+
+    def tap(self, n, *, expected_windows=None):
         self.actions.append(n.get("resource-id").split("/")[-1])
 
     def clear(self):

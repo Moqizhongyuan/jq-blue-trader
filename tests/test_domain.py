@@ -57,6 +57,7 @@ class BalanceTests(TestCase):
         output = StringIO()
         with patch("trader.__main__.trading") as connect, patch("sys.argv", ["trader", "balance", "--json"]), redirect_stdout(output):
             connect.return_value.__enter__.return_value.balance.return_value = Screen(holdings()).balance()
+            connect.return_value.__enter__.return_value.mode = "simulation"
             main()
         data = json.loads(output.getvalue())
         self.assertNotIn("account_tail", data)
@@ -84,15 +85,14 @@ class TradingTests(TestCase):
         self.port.prepare.assert_not_called()
         self.log.reserve.assert_not_called()
 
-    def test_both_sides_draft_only(self):
+    def test_fill_both_sides_draft_only(self):
         for side in ("BUY", "SELL"):
             cmd = replace(order(), side=side)
             cash = "0.00" if side == "SELL" else "1100.00"
             self.port.balance.return_value = Screen(holdings(cash)).balance()
             draft = Draft(cmd, "1234", 100)
             self.port.prepare.return_value = draft
-            call = self.app.buy if side == "BUY" else self.app.sell
-            self.assertEqual(call(cmd), draft)
+            self.assertEqual(self.app.fill(cmd), draft)
         self.log.reserve.assert_not_called()
         self.port.click_once.assert_not_called()
 
@@ -129,6 +129,6 @@ class TradingTests(TestCase):
         device = FakeDevice(holdings("0.00"), holdings("0.00"), frame,
                             form(action="卖出", capacity="可卖1,000股", shares="数量", focus="stockvolume"),
                             form(action="卖出", capacity="可卖1,000股"))
-        draft = TradingService(Executor(device), self.log).sell(sell)
+        draft = TradingService(Executor(device), self.log).fill(sell)
         self.assertEqual(draft.available_shares, 1000)
         self.assertEqual(device.actions, ["btn", "", "100"])

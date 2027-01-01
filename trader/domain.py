@@ -3,6 +3,7 @@ import re
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
+from typing import Literal, Optional
 
 
 class Stop(Exception):
@@ -57,7 +58,7 @@ class Order:
         return {"BUY": "买入", "SELL": "卖出"}[self.side]
 
     def summary(self):
-        return (f"{self.id}  模拟{self.action} {self.code} {self.name}  "
+        return (f"{self.id}  {self.action} {self.code} {self.name}  "
                 f"{self.shares} 股 × {self.limit} 元 = {self.amount} 元（未计费用）")
 
     def check_price_range(self, low: Decimal, high: Decimal):
@@ -71,7 +72,7 @@ class Order:
 
 @dataclass(frozen=True)
 class Balance:
-    """同一张人民币模拟持仓页的快照。时间是读取时刻。"""
+    """人民币账户资金快照。时间是读取时刻。"""
     account_tail: str
     total_assets: Decimal
     market_value: Decimal
@@ -82,14 +83,14 @@ class Balance:
 
     def __post_init__(self):
         require(isinstance(self.account_tail, str) and re.fullmatch(r"[0-9]{4}", self.account_tail),
-                "模拟账号尾号无效")
+                "交易账号尾号无效")
         for amount in (self.total_assets, self.market_value, self.available_cash,
                        self.withdrawable_cash, self.floating_pnl):
             require(isinstance(amount, Decimal) and amount.is_finite()
                     and amount.as_tuple().exponent >= -2, "无效的账户金额")
 
         require(min(self.total_assets, self.market_value, self.available_cash,
-                    self.withdrawable_cash) >= 0, "普通模拟账户金额不能为负")
+                    self.withdrawable_cash) >= 0, "普通账户金额不能为负")
 
     def check_funds(self, order: Order):
         require(order.side == "BUY", "仅买入预检资金")
@@ -105,6 +106,40 @@ class Draft:
 
     def verify(self, expected: Order, account: str):
         expected.validate()
-        require(self.account_tail == account, "模拟账户发生变化")
+        require(self.account_tail == account, "交易账户发生变化")
         require(self.order == expected, "草稿与原委托不一致")
         expected.check_quantity(self.available_shares)
+
+
+@dataclass(frozen=True)
+class Submission:
+    """委托回执。已提交仍可能未成交。"""
+    order: Order
+    status: Literal["SUBMITTED", "REJECTED", "UNKNOWN"]
+    message: str
+    entrust_id: Optional[str] = None
+
+    def __post_init__(self):
+        require(self.status in ("SUBMITTED", "REJECTED", "UNKNOWN"), "未知委托状态")
+        require(bool(self.entrust_id) == (self.status == "SUBMITTED"), "委托编号与回执状态不符")
+
+
+@dataclass(frozen=True)
+class CancelTarget:
+    entrust_id: str
+    order_id: str
+    day: str
+    account: str
+    code: str
+    action: str
+    limit: str
+    shares: int
+    reserved: str
+    received: str
+
+
+@dataclass(frozen=True)
+class Cancellation:
+    entrust_id: str
+    status: Literal["CANCELLED", "REJECTED", "UNKNOWN"]
+    message: str

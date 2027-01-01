@@ -1,0 +1,113 @@
+* { box-sizing:border-box }
+:root { --blue:#265eea; --line:#e4e9f1; --muted:#697993; --pad:clamp(16px,2.3vw,32px); --gap:clamp(14px,2.5vh,24px) }
+body { margin:0; background:#f3f6fa; user-select:none; -webkit-user-select:none; overflow:hidden; -webkit-font-smoothing:antialiased }
+h1,h2,p { margin:0 }
+button { font:inherit; cursor:pointer }
+svg { flex-shrink:0; vertical-align:middle }
+nav,.brand,.right,.connection,header,footer,.summary .eyebrow,.activeAccount,.settingsBody>div>label,.account,.selectRow,.verify,.verify strong,.settings footer span,.tools,.hand,.avatar,.tail,.empty { display:flex; align-items:center }
+nav { gap:20px; padding:0 var(--pad); height:66px; background:white; border-bottom:1px solid var(--line) }
+.brand { gap:10px; font-size:21px; font-weight:750; letter-spacing:-.7px }
+.mark { width:32px; height:32px; border-radius:10px; display:flex; align-items:flex-end; justify-content:center; gap:2.5px; padding:7px; background:linear-gradient(145deg,#518dff,#153fe0); box-shadow:0 3px 7px #265eea25 }
+.mark i { width:4px; height:9px; transform:skew(-12deg); border-radius:1px; background:white }
+.mark i:nth-child(2) { height:17px }
+.mark i:last-child { height:13px }
+.title { padding-left:20px; border-left:1px solid var(--line); color:#57677d; font-weight:500 }
+.right { margin-left:auto; gap:4px; color:#52637e }
+.connection,.eyebrow { gap:9px; font-size:13px; font-weight:500 }
+.connection { padding-right:18px; margin-right:7px; border-right:1px solid var(--line) }
+.connection i,.eyebrow i { width:7px; height:7px; border-radius:50%; background:#adb9c8 }
+.on i { background:#10ae82; box-shadow:0 0 0 4px #ebfaf6 }
+.guide { width:305px; line-height:1.75; color:#56677f }
+.guide p + p { margin-top:8px }
+main { margin:auto; width:100%; max-width:1500px; height:calc(100vh - 66px); display:grid; grid-template-columns:1fr 1.08fr; gap:var(--pad); padding:var(--gap) var(--pad) }
+.left { min-width:0; display:flex; flex-direction:column; gap:var(--gap); min-height:0; overflow-y:auto; scrollbar-width:thin }
+section,.summary { border-radius:18px; overflow:hidden }
+.summary { isolation:isolate; flex:0 0 clamp(126px,20vh,195px); position:relative; background:linear-gradient(113deg,#1744c9,#2664ec 62%,#4a87ff); color:white; padding:0 var(--pad); display:flex; flex-direction:column; justify-content:center }
+.summary.live { background:linear-gradient(110deg,#922925,#d75036 70%,#ee804a) }
+.summary svg[viewBox="0 0 500 165"] { position:absolute; inset:0; width:100%; height:100%; z-index:-1; color:#c1efff }
+.eyebrow { color:#ecf4ff }
+.eyebrow i { background:#a1edff; box-shadow:0 0 0 4px #ffffff18 }
+.summary h1 { font-size:clamp(26px,4vh,36px); font-weight:600; margin:5px 0 9px; letter-spacing:.5px }
+.activeAccount { gap:8px; opacity:.94; text-overflow:ellipsis; white-space:nowrap; overflow:hidden }
+.settings { display:flex; flex:1 0 auto; flex-direction:column; border:1px solid var(--line); background:white; box-shadow:0 4px 18px #14345904 }
+.settings header { padding:0 var(--pad); gap:10px; height:clamp(50px,7.6vh,68px); border-bottom:1px solid var(--line) }
+.settings header svg,.verify svg { color:var(--blue) }
+.settings header button,label button { margin-left:auto; padding-right:0!important }
+h2 { font-size:17px; font-weight:600 }
+.settingsBody { padding:var(--gap) var(--pad); flex:1; display:flex; flex-direction:column; gap:var(--gap); justify-content:space-evenly }
+.settingsBody>div>label { margin-bottom:10px; height:22px; font-weight:550 }
+.settings .ant-segmented { background:#f0f3f8; padding:4px; border-radius:11px }
+.settings .ant-segmented-item-label { line-height:38px; color:#66738b; font-weight:500 }
+.settings .ant-segmented-item-selected .ant-segmented-item-label { color:var(--blue); font-weight:600 }
+.settings .risk .ant-segmented-item-selected .ant-segmented-item-label { color:#cf4628 }
+.settings .ant-segmented-item-icon { display:inline-flex; vertical-align:middle; margin-top:-2px }
+.selectRow { gap:8px }
+.selectRow .ant-select { flex:1; min-width:0; height:68px }
+.selectRow .ant-select-selector { border-radius:11px; padding-left:14px!important }
+.selectRow .ant-select-arrow { margin-right:5px; color:#586880 }
+.account { gap:12px; line-height:1.5; color:#16263e }
+.account>div:last-child { min-width:0 }
+.account b { font-size:14px; font-weight:600; display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.avatar,.hand { width:36px; height:36px; border-radius:11px; justify-content:center; flex-shrink:0 }
+.avatar { background:#e9f0ff; color:var(--blue) }
+small { display:block; color:var(--muted); font-size:12px; margin-top:3px; font-weight:400; line-height:1.5 }
+.empty { border:1px dashed #a7c1ff; border-radius:11px; background:#f7faff; height:68px; width:100%; justify-content:center; color:var(--blue); gap:8px }
+.empty:hover { background:#eff5ff }
+.verify { background:#f5f8fc; border-radius:11px; padding:15px; justify-content:space-between; gap:10px }
+.verify strong { gap:6px; font-size:13px; font-weight:550 }
+.verify button { color:var(--blue); font-size:13px; padding:0 11px; height:33px; flex-shrink:0 }
+.ok { color:#148261 }
+.warn { color:#b0441e }
+.settings footer { justify-content:space-between; padding:var(--gap) var(--pad); border-top:1px solid var(--line); gap:4px }
+.settings footer span { gap:6px; color:var(--muted); font-size:12px }
+.settings footer button { min-width:112px; font-size:14px }
+.settings footer button span { color:inherit; font-size:inherit }
+.settings footer button:disabled { color:#4768ac; background:#ebf1fe; border-color:#ebf1fe }
+.viewer { min-height:0; display:flex; flex-direction:column; padding:0 18px 16px; color:#fff; background:#111a2b }
+.viewer.startup { align-items:center; justify-content:center; gap:16px }
+.viewer.enlarged { position:fixed; inset:0; z-index:900; border-radius:0; padding:0 28px 15px }
+.viewer header { height:54px; padding:0 4px; gap:8px }
+.viewer header strong { font-size:15px; font-weight:550 }
+.platform { color:#9aa9c2; margin-left:4px; padding-left:12px; font-size:12px; border-left:1px solid #394459 }
+.tools { margin-left:auto; gap:4px }
+.tools button { color:#c8d6ec; width:30px!important; height:30px; border-radius:8px }
+.tools button:hover { background:#ffffff17!important; color:white!important }
+.tools svg { width:16px; height:16px }
+.tools .dock { width:auto!important; padding:0 9px; font-size:13px; color:#e6efff; background:#293a57; gap:6px }
+main.compact { grid-template-columns:1fr }
+nav.compact { gap:6px }
+nav.compact .brand { font-size:18px; gap:7px }
+nav.compact .right { gap:1px }
+nav.compact .right button { font-size:13px; padding:0 9px }
+@media(max-width:970px) { .viewer .platform { display:none } }
+.stage { position:relative; flex:1; min-height:0; display:grid; grid-template:100% / 100%; place-items:center; background:radial-gradient(ellipse,#2e405d56,transparent 72%),radial-gradient(#a1bfff14 .9px, transparent 1px); background-size:auto,15px 15px }
+canvas { height:auto; width:auto; max-width:100%; max-height:100%; box-shadow:0 12px 36px #0004,0 0 0 3px #374155; border-radius:10px; touch-action:none }
+.manual canvas { cursor:crosshair; box-shadow:0 0 0 3px #fbaa48 }
+.android-keyboard { position:absolute; left:50%; top:65%; padding:0; border:0; width:1px; height:1px; opacity:0; pointer-events:none; resize:none }
+.viewer footer { gap:12px; border-radius:12px; margin-top:17px; background:#ffffff0c; border:1px solid #ffffff0f; padding:12px 16px }
+.viewer footer small { color:#a3b2cc; margin-top:1px }
+.viewer footer strong { font-weight:500 }
+.viewer .ant-switch { margin-left:auto; background-color:#586780 }
+.viewer.manual .ant-switch { background:#dc781a }
+.hand { background:#ffffff12; color:#dce5f8 }
+.manual .hand { color:#ffc277 }
+.offline { display:grid; text-align:center; justify-items:center; gap:18px; color:#c0cfe4 }
+.offline button { background:#27344a; color:white; border-color:#3a4860 }
+.tail { align-items:flex-start; gap:10px }
+.tail .ant-form-item { flex:1; margin-bottom:4px }
+.tail button { margin-top:30px }
+.ant-modal .ant-form { margin-top:20px }
+.privacy { font-size:12px; color:var(--muted); margin:10px 0 20px }
+@media(max-height:740px) {
+  :root { --gap:12px }
+  nav { height:54px }
+  main { height:calc(100vh - 54px) }
+  .summary { flex-basis:115px }
+  .summary h1 { margin:1px 0 4px; font-size:25px }
+  .settingsBody { gap:10px }
+  .settingsBody>div>label { margin-bottom:5px }
+  .verify { padding:10px }
+  .viewer footer { padding:8px 11px }
+  .selectRow .ant-select,.empty { height:60px }
+  .settings .ant-segmented-item-label { line-height:32px }
+}

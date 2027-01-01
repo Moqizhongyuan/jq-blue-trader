@@ -1,6 +1,6 @@
 <svg width="1200" height="810" viewBox="0 0 1200 810" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
 <title>模拟交易域的分层与依赖</title>
-<desc>命令行与 Python 策略通过 TradingService 调用交易领域模型。服务依赖交易端口和委托记录接口，分别由同花顺模拟页面适配器和 SQLite 实现。买卖只填写草稿，模拟提交需要单独确认。</desc>
+<desc>Python 策略通过 TradingService 的 buy 和 sell 提交模拟委托并获取回执。fill 只填单。命令行 buy 和 sell 仍只生成草稿。</desc>
 <rect width="1200" height="810" fill="#F7FAFC"/>
 <rect width="1200" height="95" fill="#102C42"/>
 <path d="M36 42 L64 27 L92 42 L64 57 Z" stroke="#60E4C7" stroke-width="3" fill="none"/>
@@ -27,11 +27,11 @@
 <line x1="68" y1="309" x2="640" y2="309" stroke="#9AD5C6" stroke-width="1.5"/>
 <text x="68" y="348" font-weight="bold" font-size="22" fill="#0B675B">balance</text>
 <text x="234" y="348" font-size="21" fill="#133F40">读取模拟账户余额</text>
-<text x="68" y="390" font-weight="bold" font-size="22" fill="#0B675B">buy / sell</text>
-<text x="234" y="390" font-size="21" fill="#133F40">填写买卖草稿并回读，随后停止</text>
+<text x="68" y="390" font-weight="bold" font-size="22" fill="#0B675B">fill</text>
+<text x="234" y="390" font-size="21" fill="#133F40">预览草稿，命令行 buy / sell 也走此流程</text>
 <rect x="57" y="412" width="595" height="52" rx="12" fill="#FFF4DC"/>
-<text x="70" y="446" font-weight="bold" font-size="22" fill="#92520C">send</text>
-<text x="234" y="446" font-size="21" fill="#77400A">单独确认后才可提交模拟委托</text>
+<text x="70" y="446" font-weight="bold" font-size="22" fill="#92520C">buy / sell</text>
+<text x="234" y="446" font-size="21" fill="#77400A">Python 一次调用提交模拟委托并读取回执</text>
 <line x1="674" y1="362" x2="736" y2="362" stroke="#117E74" stroke-width="3"/>
 <polygon points="736,354 750,362 736,370" fill="#117E74"/>
 <rect x="751" y="245" width="413" height="240" rx="21" fill="#1B425E"/>
@@ -69,6 +69,6 @@
 <text x="787" y="603" font-size="20" fill="#FFFFFF" font-weight="bold">!</text>
 <text x="824" y="604" font-size="24" fill="#74410D" font-weight="bold">提交后如何判断结果</text>
 <text x="778" y="653" font-size="21" fill="#5E482B">点击前记录 UNKNOWN。</text>
-<text x="778" y="691" font-size="21" fill="#5E482B">结果不明时，禁止自动重试。</text>
-<text x="778" y="729" font-size="21" fill="#5E482B">人工核对模拟委托后再继续。</text>
+<text x="778" y="691" font-size="21" fill="#5E482B">受理后仍需查看成交情况。</text>
+<text x="778" y="729" font-size="21" fill="#5E482B">结果不明时人工核对，禁止重发。</text>
 </svg>

@@ -1,0 +1,21 @@
+{
+  "name": "blue-trader-panel",
+  "private": true,
+  "main": "electron.cjs",
+  "productName": "Blue Trader",
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.3",
+    "@grpc/proto-loader": "^0.8.0",
+    "antd": "5.27.6",
+    "lucide-react": "0.468.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "esbuild": "0.25.12"
+  }
+}
