@@ -6,6 +6,7 @@ import subprocess
 import time
 from contextlib import closing
 
+from .config import without_accounts
 from .device import ADB, ANDROID, AVD, SDK, SERIAL, WINDOWS, check_device, check_stop, run
 from .domain import Stop, require
 
@@ -77,8 +78,8 @@ def start():
         with closing(socket.socket()) as sock:
             require(sock.connect_ex(("127.0.0.1", port)) != 0, f"模拟器端口 {port} 已被占用")
     subprocess.run([*ADB, "start-server"], check=True,
-                   stdout=subprocess.DEVNULL, timeout=15)
-    env = dict(os.environ, ANDROID_SDK_ROOT=str(SDK), ANDROID_HOME=str(SDK),
+                   stdout=subprocess.DEVNULL, timeout=15, env=without_accounts())
+    env = dict(without_accounts(), ANDROID_SDK_ROOT=str(SDK), ANDROID_HOME=str(SDK),
                ANDROID_AVD_HOME=str(AVDS), ANDROID_USER_HOME=str(ANDROID / "user"),
                ANDROID_EMULATOR_HOME=str(ANDROID / "user"), ANDROID_ADB_SERVER_PORT="15038",
                ANDROID_EMULATOR_USE_SYSTEM_LIBS="1")

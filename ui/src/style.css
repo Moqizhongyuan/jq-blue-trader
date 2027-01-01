@@ -42,6 +42,7 @@ h2 { font-size:17px; font-weight:600 }
 .settings .risk .ant-segmented-item-selected .ant-segmented-item-label { color:#cf4628 }
 .settings .ant-segmented-item-icon { display:inline-flex; vertical-align:middle; margin-top:-2px }
 .selectRow { gap:8px }
+.accountSource { margin-left:auto; color:var(--muted); font-size:12px; font-weight:400; cursor:help }
 .selectRow .ant-select { flex:1; min-width:0; height:68px }
 .selectRow .ant-select-selector { border-radius:11px; padding-left:14px!important }
 .selectRow .ant-select-arrow { margin-right:5px; color:#586880 }

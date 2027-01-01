@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 import json
+import os
 import shlex
 import struct
 import subprocess
@@ -23,6 +24,8 @@ class PanelTests(TestCase):
     def setUp(self):
         stack = ExitStack()
         self.addCleanup(stack.close)
+        stack.enter_context(patch.dict(os.environ))
+        os.environ.pop(config.ACCOUNTS_ENV, None)
         root = Path(stack.enter_context(TemporaryDirectory()))
         self.state = root / "state"
         self.path = root / "trading.json"
@@ -61,6 +64,61 @@ class PanelTests(TestCase):
         self.assertEqual(self.snapshot["account_ids"]["simulation"], second)
         config.profiles_path().unlink()
         with self.assertRaises(Stop):
+            config.trading_target()
+
+    def test_runtime_accounts_and_selection(self):
+        sim = dict(name="模拟测试", mode="simulation", tail="0001")
+        live = dict(name="实盘测试", mode="live", tail="0001")
+        original = self.path.read_bytes()
+        os.environ[config.ACCOUNTS_ENV] = json.dumps([sim, live])
+        self.snapshot = panel.handle(dict(action="load"))
+        self.assertTrue(self.snapshot["env_accounts"])
+        first, second = [row["id"] for row in self.snapshot["accounts"]]
+        self.assertNotEqual(first, second)
+        with self.assertRaises(Stop):
+            self.add()
+        with self.assertRaises(Stop):
+            self.change("remove", id=first)
+        with self.assertRaises(Stop):
+            self.change("apply", "live", id=first, confirm_live=True)
+        with self.assertRaises(Stop):
+            self.change("apply", "live", id=second)
+        self.change("apply", "live", id=second, confirm_live=True)
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertFalse(config.profiles_path().exists())
+        self.assertNotIn("实盘测试", config.local_settings_path().read_text(encoding="utf-8"))
+        os.environ[config.ACCOUNTS_ENV] = json.dumps([live, sim])
+        self.assertEqual(config.trading_target(), ("live", "0001"))
+        with self.assertRaisesRegex(Stop, "刷新"):
+            self.change("apply", id=first)
+        os.environ[config.ACCOUNTS_ENV] = "[]"
+        with self.assertRaisesRegex(Stop, "找不到"):
+            config.trading_target()
+
+    def test_environment_priority_and_errors(self):
+        self.add()
+        row = dict(name="测试", mode="live", tail="1000", id="a"*32)
+        dotenv = self.path.with_name(".env")
+        dotenv.write_text(f"OTHER=x\n{config.ACCOUNTS_ENV}='{json.dumps([row])}'\n", encoding="utf-8")
+        self.assertEqual(config.profiles(), [row])
+        os.environ[config.ACCOUNTS_ENV] = "[]"
+        self.assertEqual(config.profiles(), [])
+        for value in ["", "null", "{}", "[invalid", '[{"id":1,"id":2}]',
+                      json.dumps([row, row]), json.dumps([dict(row, tail="12345")]),
+                      json.dumps([dict(row, password="private-test")])]:
+            os.environ[config.ACCOUNTS_ENV] = value
+            with self.assertRaises(Stop) as error:
+                panel.handle(dict(action="load"))
+            self.assertNotIn("private-test", str(error.exception))
+        os.environ.pop(config.ACCOUNTS_ENV)
+        dotenv.write_text(f"{config.ACCOUNTS_ENV}=[]\n{config.ACCOUNTS_ENV}=[]\n")
+        with self.assertRaisesRegex(Stop, "重复"):
+            config.profiles()
+
+    def test_env_live_requires_explicit_selection(self):
+        self.path.write_text('{"mode":"live"}')
+        os.environ[config.ACCOUNTS_ENV] = "[]"
+        with self.assertRaisesRegex(Stop, "选择实盘账户"):
             config.trading_target()
 
     def test_validation_and_stale_window(self):

@@ -7,7 +7,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from .config import trading_target
+from .config import trading_target, without_accounts
 from .domain import require
 
 PACKAGE = "com.hexin.plat.android"
@@ -36,7 +36,7 @@ def check_stop():
 
 
 def run(*args):
-    result = subprocess.run([*ADB, *args], capture_output=True, timeout=18,
+    result = subprocess.run([*ADB, *args], capture_output=True, timeout=18, env=without_accounts(),
                             creationflags=subprocess.CREATE_NO_WINDOW if WINDOWS else 0)
     require(result.returncode == 0, "ADB 调用失败，请检查模拟器连接")
     return result.stdout.decode("utf-8", errors="replace")

@@ -11,6 +11,11 @@ const source = path.dirname(__dirname)
 app.setPath('userData', root)
 process.env.BLUE_TRADER_SDK = path.join(root, 'missing-sdk')
 process.env.BLUE_TRADER_PYTHON = process.platform === 'win32' ? 'python.exe' : 'python3'
+process.env.BLUE_TRADER_ACCOUNTS = JSON.stringify([
+  { mode: 'simulation', name: '练习账户', tail: '0001' },
+  { mode: 'live', name: '测试甲', tail: '0012' },
+  { mode: 'live', name: '测试乙', tail: '0034' }
+])
 for (const file of ['trader', 'ui/dist', 'ui/preload.cjs', 'ui/electron.cjs', 'ui/display.cjs']) {
   fs.cpSync(path.join(source, file), path.join(root, file), { recursive: true })
 }
@@ -32,11 +37,31 @@ app.once('browser-window-created', (_, win) => {
       assert.equal(await web.executeJavaScript('typeof require'), 'undefined')
       assert.ok((await call({ action: 'buy' })).error)
       assert.match((await call({ action: 'frame' })).error, /连接/)
-      const saved = await call({ action: 'add', before, name: '测试账户', mode: 'simulation', tail: '0001' })
-      assert.equal(saved.accounts[0].name, '测试账户')
+      assert.equal(before.env_accounts, true)
+      assert.equal(before.accounts.length, 3)
+      assert.ok((await call({ action: 'add', before, name: '其他', mode: 'simulation', tail: '0002' })).error)
+      const click = async selector => {
+        const point = await web.executeJavaScript(`(() => {
+          const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect()
+          return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }
+        })()`)
+        for (const type of ['mouseDown', 'mouseUp']) {
+          web.sendInputEvent({type, ...point, button: 'left', clickCount: 1})
+        }
+        await wait(350)
+      }
+      win.focus()
+      await wait(400)
+      await click('.ant-segmented-item:last-child')
+      await click('.ant-select-selector')
+      const options = await web.executeJavaScript("Array.from(document.querySelectorAll('.ant-select-item-option b'), el => el.innerText)")
+      assert.deepEqual(options, ['测试甲', '测试乙'])
+      await click('.ant-select-item-option:last-child')
+      assert.match(await web.executeJavaScript("document.querySelector('.selectRow').innerText"), /测试乙/)
+      assert.equal((await call({ action: 'load' })).mode, 'simulation')
+      const saved = await call({ action: 'apply', before, mode: 'simulation', id: before.accounts[0].id })
+      assert.equal(saved.account_ids.simulation, before.accounts[0].id)
       assert.deepEqual(await call({ action: 'load' }), saved)
-      await wait(800)
-      assert.match(await web.executeJavaScript('document.body.innerText'), /模拟交易/)
       const screenshot = await web.capturePage()
       assert.ok(screenshot.toPNG().length > 10000)
       if (process.env.BLUE_TRADER_SCREENSHOT) fs.writeFileSync(process.env.BLUE_TRADER_SCREENSHOT, screenshot.toPNG())

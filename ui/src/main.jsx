@@ -12,7 +12,7 @@ const labels = { simulation: '模拟交易', live: '实盘交易' }
 const follow = { name: '跟随同花顺', id: '', mode: 'simulation' }
 
 function Summary({ saved }) {
-  const account = saved?.accounts.find(a => a.id === saved.account_ids[saved.mode])
+  const account = saved?.accounts.find(a => a.mode === saved.mode && a.id === saved.account_ids[saved.mode])
   const live = saved?.mode === 'live'
   return <div className={'summary' + (live ? ' live' : '')}>
     <svg viewBox="0 0 500 165" preserveAspectRatio="none" aria-hidden="true">
@@ -58,7 +58,8 @@ function Workspace() {
   const target = accounts.find(a => a.id === key)
   const dirty = saved && (mode !== saved.mode || key !== (saved.account_ids[mode] || ''))
   const locked = !saved || !!busy
-  const canRemove = target?.id && !Object.values(saved.account_ids).includes(key)
+  const managed = saved?.env_accounts
+  const canRemove = !managed && target?.id && !Object.values(saved.account_ids).includes(key)
 
   function choose(next, id = saved?.account_ids[next] || '') {
     setMode(next); select(id); setStatus(null)
@@ -148,7 +149,7 @@ function Workspace() {
           icon={<RefreshCw size={16}/>} onClick={() => request('load')}/></Tooltip>
         <Popover placement="bottomRight" trigger="click" title="使用说明" content={<div className="guide">
           <p>1. {embedded ? '开启手动操作后，可在 Android 窗口中使用屏幕键盘登录。' : '选择「原窗并排」直接在 BlueStacks 登录和操作。'}</p>
-          <p>2. 在左侧选择交易环境，添加账户别名和尾号。实盘仅支持平安证券，请停在人民币 A 股持仓页。</p>
+          <p>2. 在左侧选择交易环境和账户。{managed && '账户列表由 BLUE_TRADER_ACCOUNTS 提供。'}实盘仅支持平安证券，请停在人民币 A 股持仓页。</p>
           <p>3. 核对尾号后应用设置。尾号不能唯一识别账户，交易前请确认登录身份。</p>
           <p>画面仅在本机显示。手动操作始终作用于右侧账户，左侧设置只控制策略。</p>
         </div>}>
@@ -171,11 +172,16 @@ function Workspace() {
                   {value:'live', label:'实盘交易', icon:<Landmark size={16}/>}]} />
             </div>
             <div>
-              <label>证券账户 <Button type="link" size="small" icon={<Plus size={15}/>} onClick={add} disabled={locked}>添加账户</Button></label>
+              <label>证券账户 {managed
+                ? <Tooltip title="账户来自 BLUE_TRADER_ACCOUNTS。修改 .env 后刷新，修改系统环境变量后重新启动工作台。">
+                    <small className="accountSource">环境变量配置</small>
+                  </Tooltip>
+                : <Button type="link" size="small" icon={<Plus size={15}/>} onClick={add} disabled={locked}>添加账户</Button>}</label>
               <div className="selectRow">
                 {accounts.length ? <Select aria-label="证券账户" disabled={locked} value={target?.id}
                   placeholder="请选择账户" onChange={id => choose(mode, id)} suffixIcon={<ChevronDown size={16}/>}
                   options={accounts.map(a => ({value:a.id, label:<Account account={a} broker={saved?.broker}/>}))} />
+                  : managed ? <div className="empty">环境变量中未配置实盘账户</div>
                   : <button className="empty" onClick={add} disabled={locked}><Plus size={17}/>添加平安证券账户</button>}
                 {canRemove && <Tooltip title="从本机移除"><Button aria-label="移除账户" icon={<Trash2 size={16}/>} disabled={locked} onClick={remove}/></Tooltip>}
               </div>

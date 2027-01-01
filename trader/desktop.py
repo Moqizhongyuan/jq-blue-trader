@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .config import without_accounts
 from .device import ROOT, EMBEDDED, SDK
 from .domain import require
 
@@ -40,12 +41,13 @@ def build():
     require(node and npm, "请安装 Node.js 22.12 或更高版本及 npm")
     modules = ui / "node_modules"
     if not all((modules / p / "package.json").exists() for p in ("esbuild", "electron", "@grpc/grpc-js")):
-        subprocess.run([npm, "ci", "--include=dev", "--no-audit", "--no-fund"], cwd=ui, check=True)
+        subprocess.run([npm, "ci", "--include=dev", "--no-audit", "--no-fund"], cwd=ui,
+                       env=without_accounts(), check=True)
     built = all((ui / "dist" / f).exists() for f in ("index.html", "panel.js", "panel.css"))
     if not built or any(f.stat().st_mtime_ns > bundle.stat().st_mtime_ns for f in files):
-        subprocess.run([node, "build.cjs"], cwd=ui, check=True)
+        subprocess.run([node, "build.cjs"], cwd=ui, env=without_accounts(), check=True)
     if EMBEDDED:
-        subprocess.run([node, "-e", "require('electron')"], cwd=ui, check=True)
+        subprocess.run([node, "-e", "require('electron')"], cwd=ui, env=without_accounts(), check=True)
         relative = (modules / "electron/path.txt").read_text(encoding="utf-8").strip()
         return modules / "electron/dist" / relative
     return build_legacy(ui)

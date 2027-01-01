@@ -1,5 +1,6 @@
 """用临时配置和合成页面验证环境切换，不连接同花顺。"""
 from contextlib import ExitStack
+import os
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -31,6 +32,8 @@ class ModeTests(TestCase):
     def setUp(self):
         stack = ExitStack()
         self.addCleanup(stack.close)
+        stack.enter_context(patch.dict(os.environ))
+        os.environ.pop("BLUE_TRADER_ACCOUNTS", None)
         root = Path(stack.enter_context(TemporaryDirectory()))
         self.config = root / "trading.json"
         self.state = root / "state"

@@ -8,12 +8,17 @@ const page = path.join(__dirname, 'dist', 'index.html')
 const settings = new Set(['load', 'read', 'add', 'remove', 'apply'])
 const inputs = new Set(['gesture', 'key', 'keyboard'])
 const mirror = new Set(['startup', 'connect', 'frame', ...inputs])
+// 只有账户设置服务需要继承此变量，渲染、投屏和模拟器进程无需账户资料。
+const accounts = process.env.BLUE_TRADER_ACCOUNTS
+delete process.env.BLUE_TRADER_ACCOUNTS
 
 function python(request) {
   const moduleName = settings.has(request.action) ? 'trader.panel' : 'trader.mirror'
+  const env = { ...process.env }
+  if (moduleName === 'trader.panel' && accounts !== undefined) env.BLUE_TRADER_ACCOUNTS = accounts
   return new Promise(resolve => {
     const child = execFile(process.env.BLUE_TRADER_PYTHON, ['-B', '-X', 'utf8', '-m', moduleName], {
-      cwd: root, windowsHide: true, encoding: 'buffer', maxBuffer: 8000000,
+      cwd: root, env, windowsHide: true, encoding: 'buffer', maxBuffer: 8000000,
       timeout: request.action === 'startup' ? 120000 : 30000
     }, (error, data) => {
       try {

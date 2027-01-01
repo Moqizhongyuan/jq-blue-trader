@@ -32,10 +32,11 @@ def write_json(path, data):
 def handle(request):
     with exclusive(STATE):
         settings = config.settings()
-        accounts = config.profiles()
+        accounts, managed = config.account_list()
+        snapshot = {**settings, "accounts": accounts, "env_accounts": managed}
         action = request.get("action")
         if action == "load":
-            return {**settings, "accounts": accounts}
+            return snapshot
         mode = request.get("mode")
         require(mode in config.MODES, "请选择交易环境")
         if action == "read":
@@ -44,8 +45,10 @@ def handle(request):
                 require(screen.side == "持仓", "请先打开平安证券的人民币 A 股持仓页")
             return {"tail": screen.account}
 
-        require(request.get("before") == {**settings, "accounts": accounts},
+        require(request.get("before") == snapshot,
                 "配置已在其他窗口更新，请刷新后再试")
+        if action in ("add", "remove"):
+            require(not managed, "请在 BLUE_TRADER_ACCOUNTS 中修改账户列表")
         selected = settings["account_ids"]
         key = request.get("id")
         account = next((a for a in accounts if a["mode"] == mode and a["id"] == key), None)
@@ -71,10 +74,10 @@ def handle(request):
                     require(request.get("confirm_live") is True, "启用实盘前请确认账户和资金风险")
                 selected[mode] = key
             settings["mode"] = mode
-            write_json(config.CONFIG, settings)
+            write_json(config.local_settings_path(), settings)
         else:
             raise Stop("不支持的设置操作")
-        return {**settings, "accounts": accounts}
+        return {**settings, "accounts": accounts, "env_accounts": managed}
 
 
 if __name__ == "__main__":
